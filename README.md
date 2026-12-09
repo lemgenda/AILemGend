@@ -1,0 +1,58 @@
+# AILemGend
+
+Standalone testing interface for `AIHelperLemGend` using `onnxruntime-genai`
+(INT8 CPU with native KV cache) and `gradio`.
+
+<!-- markdownlint-disable MD024 -->
+## Changelog
+
+### [v0.2.2] - 2026-12-09
+
+#### Features & Architecture
+
+- **[FEAT] AILemGend: Standalone Git Repo & Ecosystem Export**
+  (`build_genai_model.py`)
+  - **Mechanism**: Initialized `AILemGend` as a standalone Git repository,
+    excluded `.venv/` and `model_genai/` ONNX binaries in `.gitignore`, and
+    pointed `OUT_DIR` to `LemGendaryModels/ai_helper_lemgend/dist/model_genai`.
+  - **Control Planes**: CLI `python build_genai_model.py`
+  - **Invariants & Config**: Registered in `ecosystem/ecosystem.json` with
+    `requirements-ailemgend.txt` and `upgrade_order: 5`.
+  - **Status**: `ACTIVE`
+
+### [v0.2.1] - 2026-12-04
+
+#### Features & Architecture
+
+- **[FEAT] RAG: Local Whitepaper Context Retrieval** (`test_qwen_onnx.py`)
+  - **Mechanism**: Matched the exact SFT training `SYSTEM_PROMPT` from
+    `scripts/generate_chatml_dataset.py`, added lightweight lexical RAG over
+    `lemgendary-docs/MD-Papers/*.md`, and raised `max_length` to
+    `len(input_tokens) + 1024`.
+  - **Control Planes**: GUI Gradio chat interface (`test_qwen_onnx.py`)
+  - **Invariants & Config**: `top_k=2`, `DOCS_DIR = lemgendary-docs/MD-Papers`.
+  - **Status**: `ACTIVE`
+
+### [v0.2.0] - 2026-12-04
+
+#### Features & Architecture
+
+- **[FEAT] Inference: Native ONNX GenAI KV Cache** (`build_genai_model.py`)
+  - **Mechanism**: Installed `onnxruntime-genai` in `AILemGend\.venv`, added
+    `build_genai_model.py` to build INT8 CPU `model_genai/`, and updated
+    `test_qwen_onnx.py` to stream via `og.Model`, `og.Tokenizer`, and
+    `og.Generator`.
+  - **Control Planes**: CLI `python build_genai_model.py`
+  - **Invariants & Config**: `-p int8 -e cpu`
+  - **Status**: `ACTIVE`
+
+### [v0.1.0] - 2026-12-04
+
+#### Features & Architecture
+
+- **[FEAT] Bootstrap: Initial Gradio ONNX Interface** (`test_qwen_onnx.py`)
+  - **Mechanism**: Created `.venv` with `optimum[onnxruntime]`, `transformers`,
+    `gradio`, and `accelerate`, and added initial `test_qwen_onnx.py`.
+  - **Control Planes**: GUI Gradio chat interface (`test_qwen_onnx.py`)
+  - **Invariants & Config**: None
+  - **Status**: `ACTIVE`

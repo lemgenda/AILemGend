@@ -1,0 +1,8 @@
+model_genai/model.onnx.data
+model_genai/model.onnx
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
