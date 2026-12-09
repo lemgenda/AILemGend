@@ -13,8 +13,8 @@ Standalone testing interface for `AIHelperLemGend` using `onnxruntime-genai`
 - **[FEAT] AILemGend: Standalone Git Repo & Ecosystem Export**
   (`build_genai_model.py`)
   - **Mechanism**: Initialized `AILemGend` as a standalone Git repository,
-    excluded `.venv/`, `.ailemgend_server/`, and `model_genai/` ONNX binaries
-    in `.gitignore`, and pointed `OUT_DIR` to
+    excluded `.venv/`, `.ailemgend_server/`, `*.log`, and `model_genai/` ONNX
+    binaries in `.gitignore`, and pointed `OUT_DIR` to
     `LemGendaryModels/ai_helper_lemgend/dist/model_genai`.
   - **Control Planes**: CLI `python build_genai_model.py`
   - **Invariants & Config**: Registered in `ecosystem/ecosystem.json` with
