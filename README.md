@@ -6,6 +6,21 @@ Standalone testing interface for `AIHelperLemGend` using `onnxruntime-genai`
 <!-- markdownlint-disable MD024 -->
 ## Changelog
 
+### [v0.2.3] - 2026-12-10
+
+#### Features & Architecture
+
+- **[FEAT] Dependencies: Remove Optimum-ONNX & Align Venv Pins**
+  (`requirements.txt`)
+  - **Mechanism**: Uninstalled obsolete `optimum-onnx`, `optimum`, and
+    unused `accelerate` from `.venv` (Python 3.12.10); upgraded
+    `transformers==5.27.0`, `gradio==6.33.0`, `pillow==13.0.0`, and
+    `pylint==4.2.0`, and added `pyproject.toml`.
+  - **Control Planes**: CLI `lem-env sync`, `lem-env validate`
+  - **Invariants & Config**: Retains Python 3.12.10 for `onnxruntime-genai`
+    `cp312` wheel compatibility with `pip check` clean.
+  - **Status**: `ACTIVE`
+
 ### [v0.2.2] - 2026-12-09
 
 #### Features & Architecture
