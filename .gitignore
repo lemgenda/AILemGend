@@ -8,3 +8,6 @@ __pycache__/
 .mypy_cache/
 .ailemgend_server/
 *.log
+
+# Downloaded ONNX GenAI model bundle
+ai_lemgend_model/

@@ -1,0 +1,137 @@
+"""Shared RAG utilities and ecosystem metadata helpers for AILemGend."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent
+DOCS_DIR = ROOT.parent / "lemgendary-docs" / "MD-Papers"
+ECOSYSTEM_JSON = ROOT.parent / "ecosystem" / "ecosystem.json"
+
+SYSTEM_PROMPT = (
+    "You are the canonical project technical assistant. Answer strictly "
+    "from verified architecture whitepapers, control-plane registries, "
+    "and pathology guides. Explicitly state operational limits and never "
+    "fabricate unsupported flags, endpoints, or benchmarks."
+)
+_STOPWORDS = frozenset(
+    {
+        "the", "and", "for", "that", "this", "with", "from", "have", "what",
+        "how", "can", "you", "your", "are", "was", "were", "will", "want",
+        "need", "does", "use", "using", "into", "about", "there", "their",
+    }
+)
+
+
+def resolve_kaggle_model_handle() -> str:
+    """Resolve the Kaggle Models Hub handle from ecosystem.json or environment."""
+    owner = os.environ.get("KAGGLE_USERNAME", "").strip()
+    if not owner and ECOSYSTEM_JSON.is_file():
+        try:
+            data = json.loads(ECOSYSTEM_JSON.read_text(encoding="utf-8"))
+            owner = str(
+                data.get("kaggle_username")
+                or data.get("kaggle", {}).get("username")
+                or ""
+            ).strip()
+        except (OSError, ValueError):
+            owner = ""
+    slug = "ai-helper-lemgend/onnx/genai"
+    return f"{owner}/{slug}" if owner else slug
+
+
+def tokenize_query(text: str) -> set[str]:
+    """Extract lowercase alphanumeric keywords for lightweight lexical RAG."""
+    return {
+        tok
+        for tok in re.findall(r"[a-z0-9_]+", text.lower())
+        if len(tok) >= 3 and tok not in _STOPWORDS
+    }
+
+
+def load_doc_chunks() -> list[tuple[str, set[str], str]]:
+    """Index markdown sections from ``lemgendary-docs/MD-Papers`` for local RAG."""
+    chunks: list[tuple[str, set[str], str]] = []
+    if not DOCS_DIR.is_dir():
+        return chunks
+    for md_path in sorted(DOCS_DIR.glob("*.md")):
+        text = md_path.read_text(encoding="utf-8", errors="ignore")
+        for section in re.split(r"\n(?=## )", text):
+            cleaned = section.strip()
+            if len(cleaned) < 80:
+                continue
+            excerpt = cleaned[:900]
+            chunks.append((md_path.name, tokenize_query(excerpt), excerpt))
+    return chunks
+
+
+def retrieve_context(
+    query: str, chunks: list[tuple[str, set[str], str]], top_k: int = 2
+) -> str:
+    """Return top-k relevant whitepaper excerpts for ``query``."""
+    q_tokens = tokenize_query(query)
+    if not q_tokens or not chunks:
+        return ""
+    scored: list[tuple[int, str, str]] = []
+    for source, tokens, excerpt in chunks:
+        overlap = len(q_tokens & tokens)
+        if overlap > 0:
+            scored.append((overlap, source, excerpt))
+    scored.sort(key=lambda item: item[0], reverse=True)
+    if not scored:
+        return ""
+    blocks = [f"[{src}]\n{exc}" for _, src, exc in scored[:top_k]]
+    return "\n\n---\n\n".join(blocks)
+
+
+def format_chatml(message: str, history: list[Any], rag_context: str) -> str:
+    """Format multi-turn history using Qwen2.5 ChatML tokens and optional RAG context."""
+    sys_content = SYSTEM_PROMPT
+    if rag_context:
+        sys_content = (
+            f"{SYSTEM_PROMPT}\n\n"
+            f"Use ONLY the following verified LemGendary documentation excerpts "
+            f"to answer:\n\n{rag_context}"
+        )
+    parts = [f"<|im_start|>system\n{sys_content}<|im_end|>\n"]
+    for item in history:
+        if isinstance(item, dict):
+            role = item.get("role", "user")
+            content = item.get("content", "")
+            parts.append(f"<|im_start|>{role}\n{content}<|im_end|>\n")
+        elif isinstance(item, (list, tuple)) and len(item) >= 2:
+            user_msg, assistant_msg = item[0], item[1]
+            parts.append(f"<|im_start|>user\n{user_msg}<|im_end|>\n")
+            if assistant_msg:
+                parts.append(f"<|im_start|>assistant\n{assistant_msg}<|im_end|>\n")
+    parts.append(f"<|im_start|>user\n{message}<|im_end|>\n<|im_start|>assistant\n")
+    return "".join(parts)
+
+
+def stream_generate(
+    og: Any,
+    model: Any,
+    tokenizer: Any,
+    prompt: str,
+    max_new_tokens: int,
+) -> Iterator[str]:
+    """Yield decoded token chunks from an ONNX GenAI generator."""
+    input_tokens = tokenizer.encode(prompt)
+    params = og.GeneratorParams(model)
+    params.set_search_options(
+        max_length=len(input_tokens) + max_new_tokens,
+        temperature=0.4,
+        top_p=0.9,
+        do_sample=True,
+    )
+    generator = og.Generator(model, params)
+    generator.append_tokens(input_tokens)
+    stream = tokenizer.create_stream()
+    while not generator.is_done():
+        generator.generate_next_token()
+        yield stream.decode(generator.get_next_tokens()[0])

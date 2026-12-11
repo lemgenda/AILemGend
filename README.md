@@ -6,6 +6,25 @@ Standalone testing interface for `AIHelperLemGend` using `onnxruntime-genai`
 <!-- markdownlint-disable MD024 -->
 ## Changelog
 
+### [v0.2.4] - 2026-12-11
+
+#### Features & Architecture
+
+- **[FEAT] Sidecar: Canonical Model Resolution & Kaggle Auto-Pull**
+  (`server.py`, `.gitignore`)
+  - **Mechanism**: Added `resolve_model_dir()`, `pull_model_from_kaggle()`, and
+    `ensure_model_available()` in `server.py` with a FastAPI `lifespan` hook
+    that checks `LemGendaryModels/ai_helper_lemgend/dist/kaggle/onnx_genai` and
+    `lemgendary-ai-helper/ai_lemgend_model/` in priority order and
+    automatically pulls `lemtreursi/ai-helper-lemgend/onnx/genai` via
+    `kagglehub` into `ai_lemgend_model/` when missing locally. Added
+    `ai_lemgend_model/` to `.gitignore`.
+  - **Control Planes**: FastAPI sidecar `GET /api/ping`, `GET /api/health`,
+    `POST /api/chat`; GUI AI Helper LemGend floating modal
+  - **Invariants & Config**: Zero hardcoded absolute paths; supports
+    `AILEMGEND_MODEL_DIR` override.
+  - **Status**: `ACTIVE`
+
 ### [v0.2.3] - 2026-12-10
 
 #### Features & Architecture
