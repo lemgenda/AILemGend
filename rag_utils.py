@@ -11,6 +11,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent
 DOCS_DIR = ROOT.parent / "lemgendary-docs" / "MD-Papers"
+CAPABILITIES_JSON = ROOT.parent / "lemgendary-docs" / "canonical_capabilities.json"
+MODELS_DIR = ROOT.parent / "LemGendaryModels"
 ECOSYSTEM_JSON = ROOT.parent / "ecosystem" / "ecosystem.json"
 
 SYSTEM_PROMPT = (
@@ -54,19 +56,58 @@ def tokenize_query(text: str) -> set[str]:
     }
 
 
-def load_doc_chunks() -> list[tuple[str, set[str], str]]:
-    """Index markdown sections from ``lemgendary-docs/MD-Papers`` for local RAG."""
+def _load_capabilities_chunks() -> list[tuple[str, set[str], str]]:
+    """Index ``canonical_capabilities.json`` entries for local RAG."""
+    if not CAPABILITIES_JSON.is_file():
+        return []
+    try:
+        caps = json.loads(CAPABILITIES_JSON.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        print(f"[WARN] Failed reading {CAPABILITIES_JSON.name}: {exc}")
+        return []
+    if not isinstance(caps, dict):
+        return []
+
     chunks: list[tuple[str, set[str], str]] = []
-    if not DOCS_DIR.is_dir():
-        return chunks
-    for md_path in sorted(DOCS_DIR.glob("*.md")):
-        text = md_path.read_text(encoding="utf-8", errors="ignore")
-        for section in re.split(r"\n(?=## )", text):
-            cleaned = section.strip()
-            if len(cleaned) < 80:
+    for key, val in caps.items():
+        if isinstance(val, dict) and key == "models":
+            for m_key, m_val in val.items():
+                raw = json.dumps(m_val, ensure_ascii=False)[:850]
+                excerpt = f"Model {m_key}: {raw}"
+                tokens = tokenize_query(f"{m_key} {m_key.replace('_', ' ')} {excerpt}")
+                chunks.append((f"canonical_capabilities.json#{m_key}", tokens, excerpt))
+        else:
+            excerpt = f"{key}: {json.dumps(val, ensure_ascii=False)[:850]}"
+            chunks.append(
+                (f"canonical_capabilities.json#{key}", tokenize_query(excerpt), excerpt)
+            )
+    return chunks
+
+
+def load_doc_chunks() -> list[tuple[str, set[str], str]]:
+    """Index markdown sections, model READMEs, and canonical_capabilities.json for local RAG."""
+    chunks: list[tuple[str, set[str], str]] = []
+    if DOCS_DIR.is_dir():
+        for md_path in sorted(DOCS_DIR.glob("*.md")):
+            text = md_path.read_text(encoding="utf-8", errors="ignore")
+            for section in re.split(r"\n(?=## )", text):
+                cleaned = section.strip()
+                if len(cleaned) < 80:
+                    continue
+                excerpt = cleaned[:900]
+                chunks.append((md_path.name, tokenize_query(excerpt), excerpt))
+
+    if MODELS_DIR.is_dir():
+        for readme_path in sorted(MODELS_DIR.glob("*/README.md")):
+            text = readme_path.read_text(encoding="utf-8", errors="ignore").strip()
+            if len(text) < 40:
                 continue
-            excerpt = cleaned[:900]
-            chunks.append((md_path.name, tokenize_query(excerpt), excerpt))
+            model_name = readme_path.parent.name
+            excerpt = text[:900]
+            tokens = tokenize_query(f"{model_name} {model_name.replace('_', ' ')} {excerpt}")
+            chunks.append((f"{model_name}/README.md", tokens, excerpt))
+
+    chunks.extend(_load_capabilities_chunks())
     return chunks
 
 
