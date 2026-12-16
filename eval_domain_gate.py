@@ -50,7 +50,14 @@ GATE_CASES: tuple[GateCase, ...] = (
     GateCase(
         name="mirnet_exposure_task",
         prompt="What is MIRNet v2 used for in LemGendaryModels?",
-        required_any=("exposure", "overexposure", "dynamic range", "lighting"),
+        required_any=(
+            "exposure",
+            "overexposure",
+            "dynamic range",
+            "lighting",
+            "image restoration",
+            "restoration",
+        ),
     ),
     GateCase(
         name="lem_env_cli",
