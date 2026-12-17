@@ -49,9 +49,10 @@ def resolve_kaggle_model_handle() -> str:
 
 def tokenize_query(text: str) -> set[str]:
     """Extract lowercase alphanumeric keywords for lightweight lexical RAG."""
+    expanded = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
     return {
         tok
-        for tok in re.findall(r"[a-z0-9_]+", text.lower())
+        for tok in re.findall(r"[a-z0-9_]+", expanded.lower())
         if len(tok) >= 3 and tok not in _STOPWORDS
     }
 
