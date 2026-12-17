@@ -121,11 +121,14 @@ def retrieve_context(
     q_tokens = tokenize_query(query)
     if not q_tokens or not chunks:
         return ""
+    wants_summary = query.strip().lower().startswith(("what is", "what does"))
     scored: list[tuple[int, str, str]] = []
     for source, tokens, excerpt in chunks:
         src_tokens = tokenize_query(source.replace("_", " ").replace("-", " "))
         overlap = len(q_tokens & tokens) + 3 * len(q_tokens & src_tokens)
         if overlap > 0:
+            if wants_summary and excerpt.startswith("## 1.1 What"):
+                overlap += 2
             scored.append((overlap, source, excerpt))
     scored.sort(key=lambda item: item[0], reverse=True)
     if not scored:
