@@ -15,7 +15,7 @@ og: Any = importlib.import_module("onnxruntime_genai")
 
 ROOT = Path(__file__).resolve().parent
 MODEL_DIR = (
-    ROOT.parent / "LemGendaryModels" / "ai_helper_lemgend" / "dist" / "kaggle" / "onnx_genai"
+    ROOT.parent / "LemGendaryModels" / "ai_light_lemgend" / "dist" / "kaggle" / "onnx_genai"
 )
 
 

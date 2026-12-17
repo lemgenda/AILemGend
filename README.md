@@ -10,6 +10,14 @@ Standalone testing interface for `AIHelperLemGend` using `onnxruntime-genai`
 
 #### Features & Architecture
 
+- **[FEAT] Default Sidecar Brain Switched to `ai_light_lemgend` (0.5B)**
+  (`server.py`, `rag_utils.py`, `test_qwen_onnx.py`)
+  - **Mechanism**: Switched the default ONNX GenAI model resolution, cache
+    directory, Kaggle auto-pull handle (`ai-light-lemgend/onnx/genai`), and
+    `ChatResponse.model` identifier from `ai_helper_lemgend` to
+    `ai_light_lemgend` for fast CPU inference.
+  - **Status**: `ACTIVE`
+
 - **[FEAT] RAG Grounding, Domain Gate & SFT Distillation**
   (`rag_utils.py`, `eval_domain_gate.py`, `distill_sft_dataset.py`)
   - **Mechanism**: Extended `load_doc_chunks()` in `rag_utils.py` to index

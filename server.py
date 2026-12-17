@@ -29,7 +29,7 @@ logger = logging.getLogger("ailemgend.server")
 
 ROOT = Path(__file__).resolve().parent
 WORKSPACE_MODEL_DIR = (
-    ROOT.parent / "LemGendaryModels" / "ai_helper_lemgend" / "dist" / "kaggle" / "onnx_genai"
+    ROOT.parent / "LemGendaryModels" / "ai_light_lemgend" / "dist" / "kaggle" / "onnx_genai"
 )
 LOCAL_MODEL_DIR = ROOT / "ai_lemgend_model"
 KAGGLE_MODEL_HANDLE = resolve_kaggle_model_handle()
@@ -39,16 +39,16 @@ def _appdata_model_dir() -> Path:
     """Return the OS-standard production cache directory for the ONNX GenAI bundle."""
     if sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
-        return base / "LemGendary" / "models" / "ai_helper_lemgend" / "onnx_genai"
+        return base / "LemGendary" / "models" / "ai_light_lemgend" / "onnx_genai"
     xdg = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
-    return xdg / "lemgendary" / "models" / "ai_helper_lemgend" / "onnx_genai"
+    return xdg / "lemgendary" / "models" / "ai_light_lemgend" / "onnx_genai"
 
 
 def resolve_model_dir() -> tuple[Path | None, str]:
     """Resolve the ONNX GenAI model directory in priority order.
 
     1. ``AILEMGEND_MODEL_DIR`` environment override (server / container / custom)
-    2. Sibling workspace ``LemGendaryModels/ai_helper_lemgend/dist/kaggle/onnx_genai``
+    2. Sibling workspace ``LemGendaryModels/ai_light_lemgend/dist/kaggle/onnx_genai``
     3. Local helper directory ``lemgendary-ai-helper/ai_lemgend_model``
     4. OS app-data cache (standalone desktop / production install)
     """
@@ -206,7 +206,7 @@ class ChatResponse(BaseModel):
     """Response body for POST /api/chat."""
 
     reply: str
-    model: str = "ai_helper_lemgend"
+    model: str = "ai_light_lemgend"
     status: str = "ok"
 
 
@@ -242,4 +242,4 @@ def chat(req: ChatRequest) -> ChatResponse:
     except (ImportError, OSError, RuntimeError) as exc:
         logger.error("AILemGend generation error: %s", exc)
         raise HTTPException(status_code=500, detail=f"Inference error: {exc}") from exc
-    return ChatResponse(reply=reply, model="ai_helper_lemgend", status="ok")
+    return ChatResponse(reply=reply, model="ai_light_lemgend", status="ok")

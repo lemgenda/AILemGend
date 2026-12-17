@@ -43,7 +43,7 @@ def resolve_kaggle_model_handle() -> str:
             ).strip()
         except (OSError, ValueError):
             owner = ""
-    slug = "ai-helper-lemgend/onnx/genai"
+    slug = "ai-light-lemgend/onnx/genai"
     return f"{owner}/{slug}" if owner else slug
 
 

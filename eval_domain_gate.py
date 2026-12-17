@@ -44,6 +44,8 @@ GATE_CASES: tuple[GateCase, ...] = (
             "cross-timeframe",
             "multi-timeframe",
             "multi-scale",
+            "multi-task",
+            "time-series",
             "attention",
         ),
         forbidden_any=("multilayerlstm", "nn.lstm"),
