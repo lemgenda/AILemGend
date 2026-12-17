@@ -18,7 +18,8 @@ Standalone testing interface for `AIHelperLemGend` using `onnxruntime-genai`
     header/TOC chunks, and boost source-filename lexical matches. Added
     `eval_domain_gate.py` for automated domain-accuracy, repetition-loop, and
     `ast.parse()` Python syntax gating, and `distill_sft_dataset.py` to
-    generate grounded ChatML SFT records (`distilled_sft.jsonl`) from
+    generate grounded ChatML SFT records (`distilled_sft.jsonl`, with verified
+    `ForexPredictor`, `UPN v2`, and `MIRNet v2` architecture entries) from
     `ai_helper_lemgend`.
   - **Status**: `ACTIVE`
 
