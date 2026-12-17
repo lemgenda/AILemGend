@@ -25,7 +25,7 @@ _STOPWORDS = frozenset(
     {
         "the", "and", "for", "that", "this", "with", "from", "have", "what",
         "how", "can", "you", "your", "are", "was", "were", "will", "want",
-        "need", "does", "use", "using", "into", "about", "there", "their",
+        "need", "does", "use", "used", "using", "into", "about", "there", "their",
     }
 )
 
@@ -92,9 +92,11 @@ def load_doc_chunks() -> list[tuple[str, set[str], str]]:
             text = md_path.read_text(encoding="utf-8", errors="ignore")
             for section in re.split(r"\n(?=## )", text):
                 cleaned = section.strip()
-                if len(cleaned) < 80:
+                if len(cleaned) < 80 or cleaned.startswith(
+                    ("# ", "## Category ", "## Table of Contents")
+                ):
                     continue
-                excerpt = cleaned[:900]
+                excerpt = cleaned[:600]
                 chunks.append((md_path.name, tokenize_query(excerpt), excerpt))
 
     if MODELS_DIR.is_dir():
@@ -120,7 +122,8 @@ def retrieve_context(
         return ""
     scored: list[tuple[int, str, str]] = []
     for source, tokens, excerpt in chunks:
-        overlap = len(q_tokens & tokens)
+        src_tokens = tokenize_query(source.replace("_", " ").replace("-", " "))
+        overlap = len(q_tokens & tokens) + 3 * len(q_tokens & src_tokens)
         if overlap > 0:
             scored.append((overlap, source, excerpt))
     scored.sort(key=lambda item: item[0], reverse=True)

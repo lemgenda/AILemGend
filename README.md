@@ -14,11 +14,11 @@ Standalone testing interface for `AIHelperLemGend` using `onnxruntime-genai`
   (`rag_utils.py`, `eval_domain_gate.py`, `distill_sft_dataset.py`)
   - **Mechanism**: Extended `load_doc_chunks()` in `rag_utils.py` to index
     `lemgendary-docs/canonical_capabilities.json` and
-    `LemGendaryModels/*/README.md` alongside `MD-Papers/*.md`. Added
+    `LemGendaryModels/*/README.md` alongside `MD-Papers/*.md`, skip
+    header/TOC chunks, and boost source-filename lexical matches. Added
     `eval_domain_gate.py` for automated domain-accuracy, repetition-loop, and
-    `ast.parse()` Python syntax gating (updated `mirnet_exposure_task` to
-    accept image restoration), and `distill_sft_dataset.py` to generate
-    grounded ChatML SFT records (`distilled_sft.jsonl`) from
+    `ast.parse()` Python syntax gating, and `distill_sft_dataset.py` to
+    generate grounded ChatML SFT records (`distilled_sft.jsonl`) from
     `ai_helper_lemgend`.
   - **Status**: `ACTIVE`
 

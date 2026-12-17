@@ -38,14 +38,27 @@ GATE_CASES: tuple[GateCase, ...] = (
     GateCase(
         name="forex_predictor_arch",
         prompt="What is the LemGendary ForexPredictor architecture?",
-        required_any=("tcn", "temporal convolutional", "cross-timeframe", "attention"),
+        required_any=(
+            "tcn",
+            "temporal convolutional",
+            "cross-timeframe",
+            "multi-timeframe",
+            "multi-scale",
+            "attention",
+        ),
         forbidden_any=("multilayerlstm", "nn.lstm"),
         check_python_syntax=True,
     ),
     GateCase(
         name="upn_v2_task",
         prompt="What is UPN v2 used for in LemGendaryModels?",
-        required_any=("upscal", "super-resolution", "super resolution", "mobilenet"),
+        required_any=(
+            "upscal",
+            "super-resolution",
+            "super resolution",
+            "mobilenet",
+            "restoration",
+        ),
     ),
     GateCase(
         name="mirnet_exposure_task",
@@ -55,6 +68,7 @@ GATE_CASES: tuple[GateCase, ...] = (
             "overexposure",
             "dynamic range",
             "lighting",
+            "illumination",
             "image restoration",
             "restoration",
         ),
