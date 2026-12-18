@@ -17,6 +17,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from behavior_tracker import BehaviorTracker
+from live_telemetry import fetch_live_ecosystem_context
 from rag_utils import (
     format_chatml,
     load_doc_chunks,
@@ -166,11 +168,17 @@ class _GenAiRuntime:
         with self._lock:
             og, model, tokenizer, chunks = self._ensure_loaded()
             rag_context = retrieve_context(message, chunks, top_k=2)
-            prompt = format_chatml(message, history, rag_context)
+            live_ctx = fetch_live_ecosystem_context()
+            user_ctx = _behavior.format_context()
+            combined_ctx = "\n\n---\n\n".join(
+                p for p in (live_ctx, user_ctx, rag_context) if p
+            )
+            prompt = format_chatml(message, history, combined_ctx)
             return _run_generator(og, model, tokenizer, prompt, max_new_tokens)
 
 
 _runtime = _GenAiRuntime()
+_behavior = BehaviorTracker()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
@@ -226,6 +234,28 @@ def health() -> dict[str, Any]:
 def ping() -> dict[str, str]:
     """Return sidecar liveness status."""
     return {"status": "ok"}
+
+
+class TelemetryEventRequest(BaseModel):
+    """Inbound GUI navigation/action event for behavior tracking."""
+
+    event_type: str = Field(..., min_length=1, max_length=40)
+    view: str = ""
+    target: str = ""
+    detail: str = ""
+
+
+@app.post("/api/telemetry/event")
+def record_telemetry_event(req: TelemetryEventRequest) -> dict[str, Any]:
+    """Record a GUI user behavior event and return any proactive hint."""
+    _behavior.record(req.event_type, req.view, req.target, req.detail)
+    return {"status": "ok", "hint": _behavior.get_proactive_hint()}
+
+
+@app.get("/api/telemetry/hint")
+def get_telemetry_hint() -> dict[str, str | None]:
+    """Return a proactive help hint when user struggle patterns are detected."""
+    return {"hint": _behavior.get_proactive_hint()}
 
 
 @app.post("/api/chat", response_model=ChatResponse)

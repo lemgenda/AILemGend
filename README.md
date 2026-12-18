@@ -10,6 +10,23 @@ Standalone testing interface for `AIHelperLemGend` using `onnxruntime-genai`
 
 #### Features & Architecture
 
+- **[FEAT] User Behavior & Habit Tracker (`behavior_tracker.py`, `server.py`)**
+  - **Mechanism**: Added in-memory `BehaviorTracker` with
+    `POST /api/telemetry/event` and `GET /api/telemetry/hint` endpoints to
+    observe GUI navigation, frequent views, and repeated error/retry patterns,
+    injecting `[USER_ACTIVITY_STATE]` into `_GenAiRuntime.generate()`.
+  - **Status**: `ACTIVE`
+
+- **[FEAT] Live Local/Cloud Training & Hardware Telemetry Grounding**
+  (`live_telemetry.py`, `server.py`)
+  - **Mechanism**: Added `fetch_live_ecosystem_context()` in
+    `live_telemetry.py` to poll active local and monitored cloud training jobs
+    (`:8200/api/jobs?status=running`) and real-time hardware/GPU/VRAM telemetry
+    (`:8000/api/system/hardware`) with a 1.5s timeout, injecting
+    `[LIVE_ECOSYSTEM_STATE]` alongside whitepaper RAG in
+    `_GenAiRuntime.generate()`.
+  - **Status**: `ACTIVE`
+
 - **[FEAT] Default Sidecar Brain Switched to `ai_light_lemgend` (0.5B)**
   (`server.py`, `rag_utils.py`, `test_qwen_onnx.py`)
   - **Mechanism**: Switched the default ONNX GenAI model resolution, cache
