@@ -18,6 +18,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from behavior_tracker import BehaviorTracker
+from compare_models import MODELS as COMPARE_MODELS
+from compare_models import _run_one as run_compare_model
 from live_telemetry import fetch_live_ecosystem_context
 from rag_utils import (
     format_chatml,
@@ -256,6 +258,25 @@ def record_telemetry_event(req: TelemetryEventRequest) -> dict[str, Any]:
 def get_telemetry_hint() -> dict[str, str | None]:
     """Return a proactive help hint when user struggle patterns are detected."""
     return {"hint": _behavior.get_proactive_hint()}
+
+
+@app.post("/api/chat/compare")
+def chat_compare(req: ChatRequest) -> dict[str, Any]:
+    """Run a single prompt against both ai_light_lemgend and ai_helper_lemgend."""
+    prompt = req.message.strip()
+    if not prompt:
+        raise HTTPException(status_code=400, detail="Message must not be empty.")
+    chunks = load_doc_chunks()
+    rag_ctx = retrieve_context(prompt, chunks, top_k=2)
+    live_ctx = fetch_live_ecosystem_context()
+    user_ctx = _behavior.format_context()
+    combined = "\n\n---\n\n".join(p for p in (live_ctx, user_ctx, rag_ctx) if p)
+    chatml = format_chatml(prompt, [], combined)
+    results: dict[str, dict[str, Any]] = {}
+    for key in COMPARE_MODELS:
+        reply, secs = run_compare_model(key, chatml, 256)
+        results[key] = {"reply": reply, "elapsed_s": round(secs, 2)}
+    return {"status": "ok", "results": results}
 
 
 @app.post("/api/chat", response_model=ChatResponse)

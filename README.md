@@ -10,6 +10,14 @@ Standalone testing interface for `AIHelperLemGend` using `onnxruntime-genai`
 
 #### Features & Architecture
 
+- **[FEAT] Dual-Model Compare Endpoint & CLI**
+  (`compare_models.py`, `server.py`)
+  - **Mechanism**: Added `compare_models.py` and `POST /api/chat/compare` to
+    evaluate a single prompt sequentially on `ai_light_lemgend` (0.5B) and
+    `ai_helper_lemgend` (1.5B) with shared live telemetry, user activity, and
+    RAG grounding, returning both replies with per-model latency.
+  - **Status**: `ACTIVE`
+
 - **[FEAT] User Behavior & Habit Tracker (`behavior_tracker.py`, `server.py`)**
   - **Mechanism**: Added in-memory `BehaviorTracker` with
     `POST /api/telemetry/event` and `GET /api/telemetry/hint` endpoints to
