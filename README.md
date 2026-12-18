@@ -20,10 +20,11 @@ Standalone testing interface for `AIHelperLemGend` using `onnxruntime-genai`
 - **[FEAT] Live Local/Cloud Training & Hardware Telemetry Grounding**
   (`live_telemetry.py`, `server.py`)
   - **Mechanism**: Added `fetch_live_ecosystem_context()` in
-    `live_telemetry.py` to poll active local and monitored cloud training jobs
-    (`:8200/api/jobs?status=running`) and real-time hardware/GPU/VRAM telemetry
-    (`:8000/api/system/hardware`) with a 1.5s timeout, injecting
-    `[LIVE_ECOSYSTEM_STATE]` alongside whitepaper RAG in
+    `live_telemetry.py` resolving sidecar ports from
+    `lemgendary-env-manager/ecosystem/ecosystem.json` (`services` list),
+    polling active local/cloud training jobs (`/api/jobs?status=running`) and
+    real-time hardware/GPU/VRAM telemetry (`/api/system/hardware`) with a 1.5s
+    timeout, and injecting `[LIVE_ECOSYSTEM_STATE]` alongside whitepaper RAG in
     `_GenAiRuntime.generate()`.
   - **Status**: `ACTIVE`
 

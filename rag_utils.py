@@ -13,7 +13,10 @@ ROOT = Path(__file__).resolve().parent
 DOCS_DIR = ROOT.parent / "lemgendary-docs" / "MD-Papers"
 CAPABILITIES_JSON = ROOT.parent / "lemgendary-docs" / "canonical_capabilities.json"
 MODELS_DIR = ROOT.parent / "LemGendaryModels"
-ECOSYSTEM_JSON = ROOT.parent / "ecosystem" / "ecosystem.json"
+ECOSYSTEM_JSON = next(
+    ROOT.parent.glob("*/ecosystem/ecosystem.json"),
+    ROOT.parent / "ecosystem" / "ecosystem.json",
+)
 
 SYSTEM_PROMPT = (
     "You are the canonical project technical assistant. Answer strictly "

@@ -23,7 +23,21 @@ def _resolve_service_url(env_var: str, service_key: str) -> str:
     if ECOSYSTEM_JSON.is_file():
         try:
             data = json.loads(ECOSYSTEM_JSON.read_text(encoding="utf-8"))
-            svc = data.get("services", {}).get(service_key, {})
+            services = data.get("services", {})
+            if isinstance(services, list):
+                svc = next(
+                    (
+                        item
+                        for item in services
+                        if isinstance(item, dict)
+                        and service_key in {item.get("id"), item.get("key"), item.get("name")}
+                    ),
+                    {},
+                )
+            elif isinstance(services, dict):
+                svc = services.get(service_key, {})
+            else:
+                svc = {}
             port = svc.get("port") or svc.get("default_port")
             if port:
                 return f"http://127.0.0.1:{int(port)}"
