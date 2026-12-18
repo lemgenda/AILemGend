@@ -172,10 +172,13 @@ class _GenAiRuntime:
             rag_context = retrieve_context(message, chunks, top_k=2)
             live_ctx = fetch_live_ecosystem_context()
             user_ctx = _behavior.format_context()
-            combined_ctx = "\n\n---\n\n".join(
-                p for p in (live_ctx, user_ctx, rag_context) if p
+            user_msg = (
+                f"{live_ctx}\n\nAnalyze the live metrics/hardware above and answer: {message}"
+                if live_ctx
+                else message
             )
-            prompt = format_chatml(message, history, combined_ctx)
+            combined_ctx = "\n\n---\n\n".join(p for p in (user_ctx, rag_context) if p)
+            prompt = format_chatml(user_msg, history, combined_ctx)
             return _run_generator(og, model, tokenizer, prompt, max_new_tokens)
 
 
@@ -270,8 +273,13 @@ def chat_compare(req: ChatRequest) -> dict[str, Any]:
     rag_ctx = retrieve_context(prompt, chunks, top_k=2)
     live_ctx = fetch_live_ecosystem_context()
     user_ctx = _behavior.format_context()
-    combined = "\n\n---\n\n".join(p for p in (live_ctx, user_ctx, rag_ctx) if p)
-    chatml = format_chatml(prompt, [], combined)
+    user_msg = (
+        f"{live_ctx}\n\nAnalyze the live metrics/hardware above and answer: {prompt}"
+        if live_ctx
+        else prompt
+    )
+    combined = "\n\n---\n\n".join(p for p in (user_ctx, rag_ctx) if p)
+    chatml = format_chatml(user_msg, [], combined)
     results: dict[str, dict[str, Any]] = {}
     for key in COMPARE_MODELS:
         reply, secs = run_compare_model(key, chatml, 256)

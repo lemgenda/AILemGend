@@ -32,7 +32,9 @@ Standalone testing interface for `AIHelperLemGend` using `onnxruntime-genai`
     `lemgendary-env-manager/ecosystem/ecosystem.json` (`services` list),
     polling active local/cloud training jobs (`/api/jobs?status=running`) and
     real-time hardware/GPU/VRAM telemetry (`/api/system/hardware`) with a 1.5s
-    timeout, and injecting `[LIVE_ECOSYSTEM_STATE]` alongside whitepaper RAG in
+    timeout, enriching with the latest 3 epochs from
+    `LemGendaryModels/<model>/metrics.csv` (`summarize_recent_metrics()`), and
+    injecting `[LIVE_ECOSYSTEM_STATE]` alongside whitepaper RAG in
     `_GenAiRuntime.generate()`.
   - **Status**: `ACTIVE`
 

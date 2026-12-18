@@ -7,9 +7,10 @@ import logging
 import os
 import urllib.error
 import urllib.request
+from pathlib import Path
 from typing import Any
 
-from rag_utils import ECOSYSTEM_JSON
+from rag_utils import ECOSYSTEM_JSON, MODELS_DIR
 
 logger = logging.getLogger("ailemgend.telemetry")
 _TIMEOUT_SEC = 1.5
@@ -98,9 +99,35 @@ def summarize_jobs(payload: Any) -> str:
     return "\n".join(lines)
 
 
+def summarize_recent_metrics(active_model: str = "") -> str:
+    """Read the last 3 rows of the active (or most recently updated) model's metrics.csv."""
+    target: Path | None = None
+    if active_model:
+        cand = MODELS_DIR / active_model / "metrics.csv"
+        if cand.is_file():
+            target = cand
+    if target is None and MODELS_DIR.is_dir():
+        csvs = [p for p in MODELS_DIR.glob("*/metrics.csv") if p.is_file()]
+        if csvs:
+            target = max(csvs, key=lambda p: p.stat().st_mtime)
+    if target is None:
+        return ""
+    try:
+        raw_lines = target.read_text(encoding="utf-8", errors="ignore").splitlines()
+        lines = [ln.strip() for ln in raw_lines if ln.strip()]
+    except OSError:
+        return ""
+    if len(lines) < 2:
+        return ""
+    model_name = target.parent.name
+    tail = lines[-3:] if len(lines) > 3 else lines[1:]
+    return f"Latest Metrics ({model_name}/metrics.csv):\nColumns: {lines[0]}\n" + "\n".join(tail)
+
+
 def fetch_live_ecosystem_context() -> str:
     """Return a compact [LIVE_ECOSYSTEM_STATE] block for prompt grounding."""
     sections: list[str] = []
+    active_model = ""
     env_url = _resolve_service_url("LEM_ENV_MANAGER_URL", "env-manager")
     if env_url:
         hw_summary = summarize_hardware(_fetch_json(f"{env_url}/api/system/hardware"))
@@ -112,6 +139,13 @@ def fetch_live_ecosystem_context() -> str:
         jobs = _fetch_json(f"{train_url}/api/jobs?status=running")
         if jobs is not None:
             sections.append(summarize_jobs(jobs))
+            job_list = jobs.get("jobs", jobs) if isinstance(jobs, dict) else jobs
+            if isinstance(job_list, list) and job_list and isinstance(job_list[0], dict):
+                active_model = str(job_list[0].get("model_key") or job_list[0].get("model") or "")
+
+    metrics_summary = summarize_recent_metrics(active_model)
+    if metrics_summary:
+        sections.append(metrics_summary)
 
     if not sections:
         return ""
